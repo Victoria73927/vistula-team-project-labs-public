@@ -11,19 +11,23 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthorController {
 
     private final AuthorRepository repository;
+    private final BookRepository bookRepository;
 
-    public AuthorController(AuthorRepository repository) {
+    public AuthorController(
+            AuthorRepository repository,
+            BookRepository bookRepository) {
         this.repository = repository;
+        this.bookRepository = bookRepository;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Author create(@RequestBody Author author) {
         return repository.save(
-            new Author(
-                author.getFirstName(),
-                author.getLastName()
-            )
+                new Author(
+                        author.getFirstName(),
+                        author.getLastName()
+                )
         );
     }
 
@@ -37,5 +41,27 @@ public class AuthorController {
         return repository.findById(id)
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping("/{id}/books")
+    public List<BookResponse> books(@PathVariable Long id) {
+
+        repository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return bookRepository.findByAuthorId(id)
+                .stream()
+                .map(book -> new BookResponse(
+                        book.getId(),
+                        book.getTitle(),
+                        book.getDescription(),
+                        book.getIsbn(),
+                        book.getStudentId(),
+                        book.getAuthor() == null
+                                ? null
+                                : book.getAuthor().getId()
+                ))
+                .toList();
     }
 }

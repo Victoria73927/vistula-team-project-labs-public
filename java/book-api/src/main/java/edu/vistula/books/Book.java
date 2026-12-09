@@ -13,6 +13,10 @@ public class Book {
     private String description;
     private String isbn;
 
+    @ManyToOne
+    @JoinColumn(name = "author_id")
+    private Author author;
+
     private String studentId = "Victoria73927";
 
     public Book() {
@@ -50,6 +54,14 @@ public class Book {
 
     public void setIsbn(String isbn) {
         this.isbn = isbn;
+    }
+
+    public Author getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(Author author) {
+        this.author = author;
     }
 
     public String getStudentId() {
